@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quay Số May Mắn — Christmas Special | HM Group</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Brand Splash Loading Screen -->
+  <div id="splashLoader" class="splash-loader" aria-label="Đang tải">
+    <div class="splash-inner">
+      <div class="splash-logo-wrap">
+        <img src="assets/logo.png" alt="HM Group" class="splash-logo" />
+        <svg class="logo-santa-hat splash-hat" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="hatRedSplash" x1="12" y1="8" x2="50" y2="38" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#F03A42"/>
+              <stop offset="0.6" stop-color="#D72128"/>
+              <stop offset="1" stop-color="#9E1117"/>
+            </linearGradient>
+          </defs>
+          <path d="M10 34C14 14 34 4 52 15C56 17.5 57 22 54 25C46 21 39 24 37 34H10Z" fill="url(#hatRedSplash)"/>
+          <path d="M18 33C21 19 35 12 49 17C41 16 34 21 32 33H18Z" fill="#FFFFFF" opacity="0.16"/>
+          <rect x="6" y="30" width="35" height="9" rx="4.5" fill="#FFFFFF" stroke="#E6EAF5" stroke-width="1.2"/>
+          <circle cx="55" cy="24" r="6" fill="#FFFFFF" stroke="#E6EAF5" stroke-width="1.2"/>
+        </svg>
+      </div>
+      <div class="splash-bar-track">
+        <div class="splash-bar-fill"></div>
+      </div>
+      <span class="splash-caption">MERRY CHRISTMAS</span>
+    </div>
+  </div>
+
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <div class="page">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-logo-wrap">
+            <img src="assets/logo.png" alt="HM Group" class="brand-logo" />
+            <svg class="logo-santa-hat nav-hat" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="hatRedNav" x1="12" y1="8" x2="50" y2="38" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#F03A42"/>
+                  <stop offset="0.6" stop-color="#D72128"/>
+                  <stop offset="1" stop-color="#9E1117"/>
+                </linearGradient>
+              </defs>
+              <path d="M10 34C14 14 34 4 52 15C56 17.5 57 22 54 25C46 21 39 24 37 34H10Z" fill="url(#hatRedNav)"/>
+              <rect x="6" y="30" width="35" height="9" rx="4.5" fill="#FFFFFF" stroke="#E6EAF5" stroke-width="1.5"/>
+              <circle cx="55" cy="24" r="6" fill="#FFFFFF" stroke="#E6EAF5" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <span class="brand-title">Quay Số May Mắn</span>
+        </div>
+
+        <div class="topbar-right">
+          <button id="soundToggleBtn" class="icon-btn" type="button" title="Bật / tắt âm thanh" aria-label="Bật hoặc tắt âm thanh">
+            <!-- Sound ON icon -->
+            <svg class="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <!-- Sound OFF icon -->
+            <svg class="icon-sound-off hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/>
+              <line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content (3-Column Desktop Layout) -->
+    <main class="workspace">
+      <!-- Column 1: Player Selection -->
+      <section class="panel-card player-panel" aria-label="Chọn người chơi">
+        <div class="panel-head">
+          <div class="eyebrow">
+            <span class="eyebrow-line" aria-hidden="true"></span>
+            <span>HM GROUP • MINI GAME</span>
+          </div>
+          <h1>CHỌN NGƯỜI CHƠI</h1>
+          <p>Chọn tên trong danh sách để quay số từ 1 đến 14.</p>
+        </div>
+
+        <form id="spinForm" class="spin-form">
+          <div id="playerGrid" class="player-grid" role="radiogroup" aria-label="Danh sách người chơi"></div>
+          <p id="formMessage" class="field-error" role="alert"></p>
+
+          <button id="spinBtn" class="btn btn-primary btn-lg" type="submit">
+            <span id="spinBtnLabel">Quay số</span>
+          </button>
+        </form>
+
+        <div id="latestResultBox" class="latest-strip hidden">
+          <div class="latest-meta">
+            <span class="latest-kicker">Kết quả gần nhất</span>
+            <span id="latestWinnerName" class="latest-name"></span>
+          </div>
+          <span id="latestWinnerNumber" class="latest-num"></span>
+        </div>
+      </section>
+
+      <!-- Column 2: Wheel Stage (Centerpiece) -->
+      <section class="stage-panel" id="wheelStagePanel" aria-label="Vòng quay số">
+        <!-- Sitting 3D Snowman & Santa perched on the top border -->
+        <img src="assets/snowman-sit.png" alt="" class="edge-mascot mascot-snowman" aria-hidden="true" />
+        <img src="assets/santa-sit.png" alt="" class="edge-mascot mascot-santa" aria-hidden="true" />
+
+        <div class="wheel-win-burst" id="wheelWinBurst" aria-hidden="true"></div>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer" id="wheelPointer" aria-hidden="true">
+            <svg class="pointer-arrow-svg" width="38" height="44" viewBox="0 0 38 44" fill="none">
+              <path d="M19 42L5 13C3.4 9.2 6.1 4.5 10.3 4.5H27.7C31.9 4.5 34.6 9.2 33 13L19 42Z" fill="url(#ptrRed)" stroke="url(#ptrGold)" stroke-width="2.6" stroke-linejoin="round"/>
+              <circle cx="19" cy="13.5" r="4.2" fill="url(#ptrGold)" stroke="#FFFFFF" stroke-width="1.2"/>
+              <defs>
+                <linearGradient id="ptrRed" x1="19" y1="4" x2="19" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#EF323A"/>
+                  <stop offset="1" stop-color="#A81319"/>
+                </linearGradient>
+                <linearGradient id="ptrGold" x1="8" y1="4" x2="30" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FEF08A"/>
+                  <stop offset="0.5" stop-color="#D4A017"/>
+                  <stop offset="1" stop-color="#FDE68A"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+
+          <canvas id="wheelCanvas" width="600" height="600"></canvas>
+
+          <button id="centerSpinBtn" class="wheel-hub" type="button" aria-label="Quay số">
+            <span>QUAY</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Column 3: Spin History -->
+      <aside class="panel-card history-panel" aria-label="Lịch sử quay">
+        <div class="section-bar">
+          <div class="section-bar-left">
+            <h2>Lịch sử quay</h2>
+            <span id="historyCount" class="muted-count">0 lượt</span>
+          </div>
+          <button id="clearPublicHistoryBtn" class="text-danger hidden" type="button">Xóa lịch sử</button>
+        </div>
+        <ul id="publicHistoryList" class="history-list">
+          <li class="empty-note">Chưa có lượt quay nào.</li>
+        </ul>
+      </aside>
+    </main>
+
+    <!-- Brand Footer -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <span>HM Group • Vòng Quay May Mắn</span>
+        <button id="secretAdminTrigger" class="version-btn" type="button" tabindex="-1">
+          v1.0
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Result Dialog -->
+  <div id="resultModal" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="resultModalTitle">
+    <div class="dialog result-dialog">
+      <div class="win-sparkles" aria-hidden="true">
+        <span class="sparkle sp-1"></span>
+        <span class="sparkle sp-2"></span>
+        <span class="sparkle sp-3"></span>
+        <span class="sparkle sp-4"></span>
+      </div>
+
+      <p class="dialog-kicker">Chúc mừng người chơi</p>
+      <div class="result-name-wrap">
+        <h2 id="resultModalTitle" class="result-name"></h2>
+      </div>
+      <div class="result-tile">
+        <span class="result-tile-label">Con số may mắn</span>
+        <span id="resultModalNumber" class="result-tile-num">1</span>
+      </div>
+      <button id="closeResultModalBtn" class="btn btn-primary btn-lg" type="button">Lượt tiếp theo</button>
+    </div>
+  </div>
+
+  <!-- Admin PIN Dialog -->
+  <div id="pinModal" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <div class="dialog pin-dialog">
+      <div class="dialog-head">
+        <div>
+          <h2 id="pinModalTitle">Quản trị hệ thống</h2>
+          <p class="dialog-sub">Nhập mã PIN để tiếp tục.</p>
+        </div>
+        <button id="closePinModalBtn" class="icon-close" type="button" aria-label="Đóng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="pinForm">
+        <div class="form-field">
+          <label for="pinInput" class="label">Mã PIN</label>
+          <input id="pinInput" class="input" type="password" inputmode="numeric" autocomplete="off" />
+          <p id="pinError" class="field-error"></p>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" id="cancelPinBtn" class="btn btn-ghost">Hủy</button>
+          <button type="submit" class="btn btn-primary">Xác nhận</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Slide-Over Drawer -->
+  <div id="adminModal" class="backdrop drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <h2 id="adminModalTitle">Quản trị quay số</h2>
+          <p class="dialog-sub">Gán số cố định cho tên người chơi; các tên khác quay ngẫu nhiên.</p>
+        </div>
+        <button id="closeAdminModalBtn" class="icon-close" type="button" aria-label="Đóng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="segmented" role="tablist">
+        <button class="seg-btn active" data-tab="assignments" type="button">Gán số</button>
+        <button class="seg-btn" data-tab="board" type="button">Bảng 1–14</button>
+        <button class="seg-btn" data-tab="settings" type="button">Cài đặt</button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Tab 1: Assignments -->
+        <div class="tab-panel active" id="tab-assignments">
+          <form id="assignForm" class="assign-form" autocomplete="off">
+            <div class="assign-grid">
+              <div class="form-field">
+                <label for="assignPlayerSelect" class="label">Người chơi</label>
+                <select id="assignPlayerSelect" class="input" required></select>
+              </div>
+              <div class="form-field">
+                <label for="assignNumberSelect" class="label">Số</label>
+                <select id="assignNumberSelect" class="input" required></select>
+              </div>
+            </div>
+            <p id="assignError" class="field-error"></p>
+            <button type="submit" class="btn btn-primary btn-full">Gán số</button>
+          </form>
+
+          <div class="sub-block">
+            <div class="section-bar">
+              <h3>Danh sách đã gán (<span id="assignedCount">0</span>)</h3>
+              <button id="clearAssignmentsBtn" class="text-danger" type="button">Xóa tất cả</button>
+            </div>
+            <ul id="assignmentList" class="admin-list"></ul>
+          </div>
+        </div>
+
+        <!-- Tab 2: Number Board 1-14 -->
+        <div class="tab-panel" id="tab-board">
+          <div class="legend">
+            <span><i class="dot dot-free"></i> Trống</span>
+            <span><i class="dot dot-reserved"></i> Đã gán</span>
+            <span><i class="dot dot-drawn"></i> Đã quay</span>
+          </div>
+          <div id="numberBoardGrid" class="board-grid"></div>
+        </div>
+
+        <!-- Tab 3: Settings & History -->
+        <div class="tab-panel" id="tab-settings">
+          <div class="setting-group">
+            <label class="switch-row">
+              <div class="switch-text">
+                <span class="switch-title">Không trùng số đã quay</span>
+                <span class="switch-desc">Mỗi số từ 1–14 chỉ xuất hiện một lần.</span>
+              </div>
+              <span class="switch">
+                <input id="settingUniqueNumbers" type="checkbox" />
+                <span class="slider"></span>
+              </span>
+            </label>
+
+            <label class="switch-row">
+              <div class="switch-text">
+                <span class="switch-title">Giữ riêng số đã gán</span>
+                <span class="switch-desc">Người quay ngẫu nhiên không trúng số đã gán cho người khác.</span>
+              </div>
+              <span class="switch">
+                <input id="settingReserveAssigned" type="checkbox" />
+                <span class="slider"></span>
+              </span>
+            </label>
+
+            <div class="pin-row">
+              <div class="switch-text">
+                <span class="switch-title">Mã PIN quản trị</span>
+                <span class="switch-desc">Để trống để mở quản trị không cần PIN.</span>
+              </div>
+              <div class="pin-controls">
+                <input id="settingPinInput" class="input input-sm" type="text" maxlength="12" placeholder="Trống = tắt" />
+                <button id="savePinBtn" type="button" class="btn btn-secondary btn-sm">Lưu</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-block">
+            <div class="section-bar">
+              <h3>Lịch sử chi tiết</h3>
+              <button id="resetHistoryBtn" class="text-danger" type="button">Đặt lại lịch sử</button>
+            </div>
+            <ul id="adminHistoryList" class="admin-list"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
