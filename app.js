@@ -67,10 +67,13 @@
   const historyCount = document.getElementById("historyCount");
   const clearPublicHistoryBtn = document.getElementById("clearPublicHistoryBtn");
 
+  const santaDeliveryOverlay = document.getElementById("santaDeliveryOverlay");
   const resultModal = document.getElementById("resultModal");
   const resultModalTitle = document.getElementById("resultModalTitle");
   const resultModalNumber = document.getElementById("resultModalNumber");
   const closeResultModalBtn = document.getElementById("closeResultModalBtn");
+  let deliveryRevealTimer = null;
+  let deliveryEndTimer = null;
 
   const pinModal = document.getElementById("pinModal");
   const pinForm = document.getElementById("pinForm");
@@ -175,6 +178,27 @@
     gain.connect(ctxAudio.destination);
     osc.start(now);
     osc.stop(now + 0.04);
+  }
+
+  function playSleighBellsSound() {
+    const ctxAudio = ensureAudio();
+    if (!ctxAudio) return;
+
+    // Crisp festive sleigh-bell jingle as Santa flies in
+    const freqs = [1760, 2093, 2349, 2637, 2093, 2637];
+    freqs.forEach((freq, idx) => {
+      const start = ctxAudio.currentTime + idx * 0.085;
+      const osc = ctxAudio.createOscillator();
+      const gain = ctxAudio.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.055, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.16);
+      osc.connect(gain);
+      gain.connect(ctxAudio.destination);
+      osc.start(start);
+      osc.stop(start + 0.18);
+    });
   }
 
   function playWinSound() {
@@ -478,16 +502,59 @@
     resultModalTitle.textContent = playerName;
     resultModalNumber.textContent = String(winningNumber);
 
-    const dialogCard = resultModal.querySelector(".result-dialog");
-    if (dialogCard) {
-      dialogCard.classList.remove("animate-win");
-      void dialogCard.offsetWidth;
-      dialogCard.classList.add("animate-win");
-    }
-    resultModal.classList.remove("hidden");
+    playSantaDelivery(() => {
+      const dialogCard = resultModal.querySelector(".result-dialog");
+      if (dialogCard) {
+        dialogCard.classList.remove("animate-win");
+        void dialogCard.offsetWidth;
+        dialogCard.classList.add("animate-win");
+      }
+      resultModal.classList.remove("hidden");
+      playWinSound();
+      launchConfetti();
+    });
+  }
 
-    playWinSound();
-    launchConfetti();
+  function clearSantaDelivery() {
+    if (deliveryRevealTimer) {
+      clearTimeout(deliveryRevealTimer);
+      deliveryRevealTimer = null;
+    }
+    if (deliveryEndTimer) {
+      clearTimeout(deliveryEndTimer);
+      deliveryEndTimer = null;
+    }
+    if (santaDeliveryOverlay) {
+      santaDeliveryOverlay.classList.remove("is-playing");
+      santaDeliveryOverlay.classList.add("hidden");
+    }
+  }
+
+  function playSantaDelivery(onReveal) {
+    clearSantaDelivery();
+
+    if (!santaDeliveryOverlay || prefersReducedMotion) {
+      onReveal();
+      return;
+    }
+
+    playSleighBellsSound();
+    santaDeliveryOverlay.classList.remove("hidden");
+    void santaDeliveryOverlay.offsetWidth;
+    santaDeliveryOverlay.classList.add("is-playing");
+
+    deliveryRevealTimer = setTimeout(() => {
+      deliveryRevealTimer = null;
+      onReveal();
+    }, 2280);
+
+    deliveryEndTimer = setTimeout(() => {
+      deliveryEndTimer = null;
+      if (santaDeliveryOverlay) {
+        santaDeliveryOverlay.classList.remove("is-playing");
+        santaDeliveryOverlay.classList.add("hidden");
+      }
+    }, 3500);
   }
 
   // ---------- Festive Christmas Confetti (Red, Gold, Navy) ----------
@@ -832,7 +899,13 @@
 
     if (state.history.length === 0) {
       latestResultBox.classList.add("hidden");
-      publicHistoryList.innerHTML = `<li class="empty-note">Chưa có lượt quay nào.</li>`;
+      publicHistoryList.innerHTML = `
+        <li class="empty-gift-state">
+          <img src="assets/gift-box.png" alt="Hộp quà Giáng sinh" class="empty-gift-img" />
+          <span class="empty-gift-title">Chưa có lượt quay nào</span>
+          <span class="empty-gift-sub">Chọn người chơi và quay để nhận số may mắn nhé!</span>
+        </li>
+      `;
       return;
     }
 
@@ -845,9 +918,12 @@
       .map(
         (item) => `
         <li class="history-item">
-          <div class="history-item-info">
-            <div class="history-item-name">${escapeHtml(item.name)}</div>
-            <div class="history-item-time">${escapeHtml(item.time)}</div>
+          <div class="history-item-left">
+            <img src="assets/gift-box.png" alt="" class="history-item-gift" aria-hidden="true" />
+            <div class="history-item-info">
+              <div class="history-item-name">${escapeHtml(item.name)}</div>
+              <div class="history-item-time">${escapeHtml(item.time)}</div>
+            </div>
           </div>
           <div class="history-item-right">
             <span class="num-pill">${item.number}</span>
@@ -1022,6 +1098,7 @@
       e.preventDefault();
       requestOpenAdmin();
     } else if (e.key === "Escape") {
+      clearSantaDelivery();
       resultModal.classList.add("hidden");
       pinModal.classList.add("hidden");
       adminModal.classList.add("hidden");

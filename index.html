@@ -86,6 +86,16 @@
     <main class="workspace">
       <!-- Column 1: Player Selection -->
       <section class="panel-card player-panel" aria-label="Chọn người chơi">
+        <svg class="panel-holly" viewBox="0 0 56 44" fill="none" aria-hidden="true">
+          <path d="M26 22C18 14 9 14 4 19C9 21 10 25 7 29C14 29 20 26 26 22Z" fill="#166534"/>
+          <path d="M26 22C24 11 31 5 39 4C37 10 40 14 45 15C38 19 32 21 26 22Z" fill="#1E7A44"/>
+          <path d="M27 23C34 22 42 25 48 31C41 31 38 35 37 40C31 35 28 29 27 23Z" fill="#15803D"/>
+          <circle cx="25" cy="21" r="4.2" fill="#D72128"/>
+          <circle cx="30.5" cy="24.5" r="3.8" fill="#EF323A"/>
+          <circle cx="23.5" cy="26.5" r="3.6" fill="#B91C1C"/>
+          <circle cx="23.8" cy="19.6" r="1.2" fill="#FFFFFF" opacity="0.65"/>
+          <circle cx="29.5" cy="23.3" r="1.1" fill="#FFFFFF" opacity="0.65"/>
+        </svg>
         <div class="panel-head">
           <div class="eyebrow">
             <span class="eyebrow-line" aria-hidden="true"></span>
@@ -149,6 +159,7 @@
 
       <!-- Column 3: Spin History -->
       <aside class="panel-card history-panel" aria-label="Lịch sử quay">
+        <img src="assets/reindeer-sit.png" alt="" class="edge-mascot mascot-reindeer" aria-hidden="true" />
         <div class="section-bar">
           <div class="section-bar-left">
             <h2>Lịch sử quay</h2>
@@ -157,7 +168,11 @@
           <button id="clearPublicHistoryBtn" class="text-danger hidden" type="button">Xóa lịch sử</button>
         </div>
         <ul id="publicHistoryList" class="history-list">
-          <li class="empty-note">Chưa có lượt quay nào.</li>
+          <li class="empty-gift-state">
+            <img src="assets/gift-box.png" alt="Hộp quà Giáng sinh" class="empty-gift-img" />
+            <span class="empty-gift-title">Chưa có lượt quay nào</span>
+            <span class="empty-gift-sub">Chọn người chơi và quay để nhận số may mắn nhé!</span>
+          </li>
         </ul>
       </aside>
     </main>
@@ -173,6 +188,18 @@
     </footer>
   </div>
 
+  <!-- Santa Sleigh Gift Delivery Animation Overlay -->
+  <div id="santaDeliveryOverlay" class="santa-delivery hidden" aria-hidden="true">
+    <div class="santa-sleigh-track">
+      <div class="santa-sleigh-glow"></div>
+      <img src="assets/santa-sleigh.png" alt="" class="santa-sleigh-img" />
+    </div>
+    <div class="santa-gift-drop">
+      <div class="santa-gift-burst"></div>
+      <img src="assets/gift-box.png" alt="" class="santa-drop-gift-img" />
+    </div>
+  </div>
+
   <!-- Result Dialog -->
   <div id="resultModal" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="resultModalTitle">
     <div class="dialog result-dialog">
@@ -181,6 +208,13 @@
         <span class="sparkle sp-2"></span>
         <span class="sparkle sp-3"></span>
         <span class="sparkle sp-4"></span>
+        <span class="sparkle sp-5"></span>
+        <span class="sparkle sp-6"></span>
+      </div>
+
+      <div class="gift-reveal" aria-hidden="true">
+        <div class="gift-glow"></div>
+        <img src="assets/gift-box.png" alt="" class="gift-reveal-img" />
       </div>
 
       <p class="dialog-kicker">Chúc mừng người chơi</p>
